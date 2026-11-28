@@ -154,6 +154,9 @@
         <label>Nenner <span id="ent-nenner-wert">4</span></label>
         <input type="range" id="ent-nenner" min="1" max="12" value="4">
       </div>
+      <div style="text-align:center; margin-top:8px;">
+        <button class="aktion zweit" id="ent-teilen" title="Jeden Baustein in zwei Hälften teilen – der Wert bleibt gleich (z. B. 4/4 → 8/8)">✂️ Stücke halbieren</button>
+      </div>
       <div class="zeile" style="margin-top:14px;">
         <div class="spalte">
           <span class="bruch" id="ent-bruch"></span>
@@ -303,6 +306,7 @@
         in der roten Reihe sieht man live, wie viel davon schon weg ist (der Rest wird blass).
         Die <b>feinen Rasterlinien</b> zeigen die gemeinsame Einteilung beider Reihen – an ihnen erkennst du,
         wie die Bausteine genau zusammenpassen.
+        Mit <b>✂️ halbieren</b> teilst du jeden Baustein in zwei Hälften – der Wert bleibt gleich (z. B. 4/4 → 8/8).
         Reihen <b>gleicher Länge</b> zeigen Brüche, die <b>gleich groß</b> sind!
       </div>
       <div class="auswahl">
@@ -325,6 +329,7 @@
           </div>
           <div class="bs-flaeche">
             <span class="bruch gross" style="color:var(--blau);" id="bs-bruch-a"></span>
+            <button class="aktion zweit" id="bs-teilen-a" style="padding:5px 12px; font-size:.88rem;">✂️ halbieren</button>
             <div id="bs-zeile-a" style="width:100%;"></div>
           </div>
         </div>
@@ -345,6 +350,7 @@
           </div>
           <div class="bs-flaeche">
             <span class="bruch gross" style="color:var(--rot);" id="bs-bruch-b"></span>
+            <button class="aktion zweit" id="bs-teilen-b" style="padding:5px 12px; font-size:.88rem;">✂️ halbieren</button>
             <div id="bs-zeile-b" style="width:100%;"></div>
           </div>
         </div>
@@ -478,6 +484,8 @@ function entdeckenUpdate(){
   const n = parseInt(entN.value, 10);
   document.getElementById("ent-zaehler-wert").textContent = z;
   document.getElementById("ent-nenner-wert").textContent = n;
+  entZ.max = n;
+  document.getElementById("ent-teilen").disabled = n * 2 > 12;
   if(z > n){ entZ.value = n; return entdeckenUpdate(); }
   document.getElementById("ent-bruch").innerHTML = bruchHTML(z, n);
   document.getElementById("ent-worte").textContent =
@@ -508,6 +516,14 @@ function entdeckenUpdate(){
 }
 entZ.addEventListener("input", entdeckenUpdate);
 entN.addEventListener("input", entdeckenUpdate);
+document.getElementById("ent-teilen").addEventListener("click", () => {
+  const z = parseInt(entZ.value, 10), n = parseInt(entN.value, 10);
+  if(n * 2 <= 12){
+    entZ.value = z * 2;
+    entN.value = n * 2;
+    entdeckenUpdate();
+  }
+});
 
 /* ---------- Kürzen & Erweitern ---------- */
 let kuAufgabe = null;
@@ -848,6 +864,15 @@ function bsSyncRegler(){
   document.getElementById("bs-sa-n-text").textContent = "Stückgröße 1/" + bs.a[1];
   document.getElementById("bs-sb-z-text").textContent = bs.b[0] + " Stücke à 1/" + bs.b[1];
   document.getElementById("bs-sb-n-text").textContent = "Stückgröße 1/" + bs.b[1];
+  const teilenA = document.getElementById("bs-teilen-a"), teilenB = document.getElementById("bs-teilen-b");
+  teilenA.disabled = !BS_NENNER.includes(bs.a[1] * 2);
+  teilenB.disabled = !BS_NENNER.includes(bs.b[1] * 2);
+  teilenA.title = BS_NENNER.includes(bs.a[1] * 2)
+    ? "Jeden Baustein halbieren: " + bs.a[0] + "/" + bs.a[1] + " → " + (bs.a[0] * 2) + "/" + (bs.a[1] * 2)
+    : "Nicht möglich – die Stücke sind schon zu klein";
+  teilenB.title = BS_NENNER.includes(bs.b[1] * 2)
+    ? "Jeden Baustein halbieren: " + bs.b[0] + "/" + bs.b[1] + " → " + (bs.b[0] * 2) + "/" + (bs.b[1] * 2)
+    : "Nicht möglich – die Stücke sind schon zu klein";
 }
 function bsRender(){
   const za = bs.a[0], na = bs.a[1], zb = bs.b[0], nb = bs.b[1];
@@ -944,6 +969,14 @@ document.getElementById("bs-sb-n").addEventListener("input", e => {
 document.getElementById("bs-minus").addEventListener("click", () => bsSetzeOp("minus"));
 document.getElementById("bs-plus").addEventListener("click", () => bsSetzeOp("plus"));
 document.getElementById("bs-vergleich").addEventListener("click", () => bsSetzeOp("vergleich"));
+document.getElementById("bs-teilen-a").addEventListener("click", () => {
+  const n = bs.a[1] * 2;
+  if(BS_NENNER.includes(n)){ bs.a = [bs.a[0] * 2, n]; bs.weg = null; bsRender(); }
+});
+document.getElementById("bs-teilen-b").addEventListener("click", () => {
+  const n = bs.b[1] * 2;
+  if(BS_NENNER.includes(n)){ bs.b = [bs.b[0] * 2, n]; bs.weg = null; bsRender(); }
+});
 document.getElementById("bs-reset").addEventListener("click", () => {
   bs.a = [3, 4];
   bs.b = [6, 8];
