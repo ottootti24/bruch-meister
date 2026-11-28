@@ -483,6 +483,18 @@ document.querySelectorAll("nav button").forEach(btn => {
 /* ---------- Entdecken ---------- */
 const entZ = document.getElementById("ent-zaehler");
 const entN = document.getElementById("ent-nenner");
+function entBlockRowHTML(z, n){
+  const W = 210, H = 30, bw = W / n;
+  let teile = ['<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="6" fill="#eef1f7" stroke="#c3cfe2" stroke-width="1.5" stroke-dasharray="4 3"/>'];
+  for(let i = 0; i < z; i++){
+    const x = i * bw;
+    teile.push('<rect x="' + x.toFixed(2) + '" y="1.5" width="' + Math.max(1, bw).toFixed(2) + '" height="' + (H - 3) + '" rx="3" fill="#4f8ef7" stroke="#ffffff" stroke-width="1"/>');
+    if(bw >= 30){
+      teile.push('<text x="' + (x + bw / 2).toFixed(2) + '" y="' + (H / 2 + 3.5) + '" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff" font-family="Segoe UI, sans-serif">1/' + n + '</text>');
+    }
+  }
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:' + W + 'px; display:block;" role="img">' + teile.join("") + '</svg>';
+}
 function entdeckenUpdate(){
   const z = parseInt(entZ.value, 10);
   const n = parseInt(entN.value, 10);
@@ -509,7 +521,7 @@ function entdeckenUpdate(){
     "Als Dezimalzahl: " + z + " : " + n + " = " + (z / n).toFixed(4).replace(".", ",");
   const eq = [];
   for(let k = 1; k <= 4; k++){
-    eq.push('<div class="spalte"><span class="legende" style="font-weight:700;">×' + k + '</span>' + bruchHTML(z * k, n * k) + pieSVG(z * k, n * k, 84) + '</div>');
+    eq.push('<div class="spalte"><span class="legende" style="font-weight:700;">×' + k + '</span>' + bruchHTML(z * k, n * k) + pieSVG(z * k, n * k, 84) + entBlockRowHTML(z * k, n * k) + '</div>');
   }
   document.getElementById("ent-aquivalente").innerHTML = eq.join("");
   const typ = document.getElementById("ent-typ");
