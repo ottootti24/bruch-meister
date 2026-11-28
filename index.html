@@ -844,6 +844,11 @@ function bsGanzeHTML(z, n, farbe, raster){
 function bsBruchVomGanzen(z, n){
   return z + "/" + n + " vom Ganzen = " + Math.round(100 * z / n) + " %";
 }
+function bsDezimal(z, n){
+  let s = (Math.round(1000 * z / n) / 1000).toFixed(3);
+  s = s.replace(/0+$/, "").replace(/\.$/, "").replace(".", ",");
+  return (s === "" || s === "-") ? "0" : s;
+}
 function bsGleichungsBruch(z, n, einfarbig){
   const farbeZ = einfarbig || BS_ZAHLER;
   const farbeN = einfarbig || BS_NENNER_C;
@@ -889,9 +894,9 @@ function bsRender(){
     const pctWeg = Math.round(100 * r / kg);
     const benutzt = Math.min(100, Math.round(100 * r / zB2));
     document.getElementById("bs-zeile-a").innerHTML = bsReglerRowHTML(za, na, kg, r, BS_FARBE_A, true, true, kg, "clipA") +
-      '<div class="legende" style="font-weight:700;">🔵 ' + bsBruchVomGanzen(za, na) + ' &nbsp;|&nbsp; blass = weggenommen: ' + pctWeg + ' % · kräftig = übrig: ' + (100 - pctWeg) + ' %</div>';
+      '<div class="legende" style="font-weight:700;">🔵 ' + bsBruchVomGanzen(za, na) + ' &nbsp;|&nbsp; blass = weggenommen: ' + pctWeg + ' % · kräftig = übrig: ' + (100 - pctWeg) + ' % · Dezimal: ' + bsDezimal(za, na) + '</div>';
     document.getElementById("bs-zeile-b").innerHTML = bsReglerRowHTML(zb, nb, kg, r, BS_FARBE_B, false, false, kg, "clipB") +
-      '<div class="legende" style="font-weight:700;">🔴 ' + bsBruchVomGanzen(zb, nb) + ' &nbsp;|&nbsp; davon benutzt: ' + benutzt + ' %</div>';
+      '<div class="legende" style="font-weight:700;">🔴 ' + bsBruchVomGanzen(zb, nb) + ' &nbsp;|&nbsp; davon benutzt: ' + benutzt + ' % · Dezimal: ' + bsDezimal(zb, nb) + '</div>';
     const entfernt = (r === zB2)
       ? bsGleichungsBruch(zb, nb)
       : bsGleichungsBruch(normalisiert(r, kg)[0], normalisiert(r, kg)[1], BS_ORANGE);
@@ -899,7 +904,7 @@ function bsRender(){
     gleichung = bsGleichungsBruch(za, na) + ' <span class="gleich">−</span> ' + entfernt +
       ' <span class="gleich">=</span> ' + bsGleichungsBruch(normMinus[0], normMinus[1], BS_FARBE_E);
     if(zA2 - r > 0){
-      ergebnis = '<span class="legende" style="color:' + BS_FARBE_E + '; font-weight:700;">🟢 Übrig: ' + (zA2 - r) + ' Stücke à 1/' + kg + ' = ' + Math.round(100 * (zA2 - r) / kg) + ' % vom Ganzen</span>' + bsGanzeHTML(zA2 - r, kg, BS_FARBE_E, kg);
+      ergebnis = '<span class="legende" style="color:' + BS_FARBE_E + '; font-weight:700;">🟢 Übrig: ' + (zA2 - r) + ' Stücke à 1/' + kg + ' = ' + Math.round(100 * (zA2 - r) / kg) + ' % vom Ganzen · Dezimal: ' + bsDezimal(zA2 - r, kg) + '</span>' + bsGanzeHTML(zA2 - r, kg, BS_FARBE_E, kg);
     }
     if(r === zB2){
       if(zA2 - r === 0){
@@ -914,8 +919,8 @@ function bsRender(){
     }
   } else {
     bs.weg = null;
-    document.getElementById("bs-zeile-a").innerHTML = bsBlockRowHTML(za, na, BS_FARBE_A, kg) + '<div class="legende" style="font-weight:700;">🔵 ' + bsBruchVomGanzen(za, na) + '</div>';
-    document.getElementById("bs-zeile-b").innerHTML = bsBlockRowHTML(zb, nb, BS_FARBE_B, kg) + '<div class="legende" style="font-weight:700;">🔴 ' + bsBruchVomGanzen(zb, nb) + '</div>';
+    document.getElementById("bs-zeile-a").innerHTML = bsBlockRowHTML(za, na, BS_FARBE_A, kg) + '<div class="legende" style="font-weight:700;">🔵 ' + bsBruchVomGanzen(za, na) + ' · Dezimal: ' + bsDezimal(za, na) + '</div>';
+    document.getElementById("bs-zeile-b").innerHTML = bsBlockRowHTML(zb, nb, BS_FARBE_B, kg) + '<div class="legende" style="font-weight:700;">🔴 ' + bsBruchVomGanzen(zb, nb) + ' · Dezimal: ' + bsDezimal(zb, nb) + '</div>';
     if(gleichLang){
       text += "👀 Schau: Beide Reihen sind <b>genau gleich lang</b> – also sind " + za + "/" + na + " und " + zb + "/" + nb + " <b>gleich groß</b>, obwohl die Bausteine unterschiedlich groß sind! ";
     }
@@ -931,7 +936,7 @@ function bsRender(){
       const zr = zA2 + zB2;
       const norm = normalisiert(zr, kg);
       if(zr > 0){
-        ergebnis = '<span class="legende" style="color:' + BS_FARBE_E + '; font-weight:700;">🟢 Ergebnis aus 1/' + kg + '-Bausteinen = ' + Math.round(100 * zr / kg) + ' % vom Ganzen</span>' + bsGanzeHTML(zr, kg, BS_FARBE_E, kg);
+        ergebnis = '<span class="legende" style="color:' + BS_FARBE_E + '; font-weight:700;">🟢 Ergebnis aus 1/' + kg + '-Bausteinen = ' + Math.round(100 * zr / kg) + ' % vom Ganzen · Dezimal: ' + bsDezimal(zr, kg) + '</span>' + bsGanzeHTML(zr, kg, BS_FARBE_E, kg);
       }
       gleichung = bsGleichungsBruch(za, na) + ' <span class="gleich">+</span> ' + bsGleichungsBruch(zb, nb) +
         ' <span class="gleich">=</span> ' + bsGleichungsBruch(norm[0], norm[1], BS_FARBE_E);
