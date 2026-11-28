@@ -547,8 +547,7 @@ function entdeckenUpdate(){
     const pizzaTxt = red[1] === 1 ? (red[0] === 1 ? "1 ganze Pizza 🍕" : red[0] + " ganze Pizzen 🍕") : red[0] + "/" + red[1] + " Pizza 🍕";
     eq.push('<div class="spalte" style="gap:4px;">' +
       '<div style="display:flex; align-items:center; gap:8px;"><span class="legende" style="font-weight:700;">×' + k + '</span>' + bruchHTML(zk, nk) + pieSVG(zk, nk, 84) + entBlockRowHTML(zk, nk) + '</div>' +
-      '<div class="legende">🍕 ' + zk + '/' + nk + ' sind ' + zk + ' × 1/' + nk + ' – zusammen genau ' + pizzaTxt + '</div>' +
-      entStueckeSVG(z, nk, k) +
+      '<div class="legende" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center;">🍕 ' + zk + '/' + nk + ' sind <b>' + zk + ' ×</b>' + entStueckeSVG(z, nk, k) + ' – zusammen genau ' + pizzaTxt + '</div>' +
     '</div>');
   }
   document.getElementById("ent-aquivalente").innerHTML = eq.join("");
@@ -1255,12 +1254,12 @@ function setzeVersteckt(id, versteckt){
 bsRender();
 entdeckenUpdate();
 document.getElementById("ent-merke-grafik").innerHTML =
-  '<div style="display:flex; align-items:center; gap:6px;">' + bruchHTML(1, 2) + pieSVG(1, 2, 56, "#f6c453") + '</div>' +
+  '<div class="spalte" style="gap:4px;">' + bruchHTML(1, 2) + pieSVG(1, 2, 56, "#f6c453") + entStueckeSVG(1, 2, 1) + '</div>' +
   '<span class="legende" style="font-weight:700;">=</span>' +
-  '<div style="display:flex; align-items:center; gap:6px;">' + bruchHTML(2, 4) + pieSVG(2, 4, 56, "#f6c453") + '</div>' +
+  '<div class="spalte" style="gap:4px;">' + bruchHTML(2, 4) + pieSVG(2, 4, 56, "#f6c453") + entStueckeSVG(2, 4, 1) + '</div>' +
   '<span class="legende" style="font-weight:700;">=</span>' +
-  '<div style="display:flex; align-items:center; gap:6px;">' + bruchHTML(3, 6) + pieSVG(3, 6, 56, "#f6c453") + '</div>' +
-  '<span class="legende" style="margin-left:6px;">🍕 dieselbe Pizza, gleicher Teil – nur anders eingeteilt</span>';
+  '<div class="spalte" style="gap:4px;">' + bruchHTML(3, 6) + pieSVG(3, 6, 56, "#f6c453") + entStueckeSVG(3, 6, 1) + '</div>' +
+  '<span class="legende" style="margin-left:6px;">🍕 dieselbe Pizza, gleicher Teil – die Anzahl der Stücke wird erweitert</span>';
 neueKuerzenAufgabe();
 neueErweiternAufgabe();
 neueVergleichAufgabe();
