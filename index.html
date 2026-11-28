@@ -114,6 +114,7 @@
   <button data-tab="kuerzen">✂️ Kürzen &amp; Erweitern</button>
   <button data-tab="vergleichen">⚖️ Vergleichen</button>
   <button data-tab="rechnen">➕ Rechnen</button>
+  <button data-tab="bausteine">🧩 Bausteine</button>
   <button data-tab="quiz">🏆 Quiz</button>
 </nav>
 
@@ -276,6 +277,60 @@
       <div class="feedback" id="rg-feedback"></div>
       <div class="schritte versteckt" id="rg-schritte"></div>
       <div class="zeile" id="rg-visual" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- ================= BAUSTEINE ================= -->
+  <section id="bausteine" class="versteckt">
+    <div class="karte">
+      <h2>Bruch-Bausteine 🧩</h2>
+      <div class="hinweis">
+        Jeder Bruch besteht hier aus <b>Bausteinen</b>: Ein Baustein ist genau <b>1/Nenner</b> groß.
+        <span style="color:var(--blau); font-weight:700;">Blaue Bausteine</span> gehören zum linken Bruch,
+        <span style="color:var(--rot); font-weight:700;">rote</span> zum rechten.
+        Reihen <b>gleicher Länge</b> zeigen Brüche, die <b>gleich groß</b> sind!
+      </div>
+      <div class="auswahl">
+        <button id="bs-minus" class="aktiv">➖ Wegnehmen</button>
+        <button id="bs-plus">➕ Zusammenlegen</button>
+        <button id="bs-vergleich">⚖️ Vergleichen</button>
+      </div>
+      <div class="zeile" id="bs-gleichung"></div>
+      <div class="zeile" id="bs-zeilen" style="flex-direction:column; align-items:center; gap:14px; margin-top:14px;"></div>
+      <div class="erklaerung" id="bs-text" style="text-align:center; margin-top:12px;"></div>
+    </div>
+    <div class="karte">
+      <h2>Bausteine einstellen</h2>
+      <div class="zeile">
+        <div class="spalte">
+          <span style="font-weight:700; color:var(--blau);">Blauer Bruch</span>
+          <span class="bruch gross" id="bs-bruch-a"></span>
+          <div class="zeile" style="gap:8px;">
+            <button class="aktion zweit" id="bs-a-z-minus">−</button>
+            <span class="legende">Zähler</span>
+            <button class="aktion zweit" id="bs-a-z-plus">+</button>
+          </div>
+          <div class="zeile" style="gap:8px;">
+            <button class="aktion zweit" id="bs-a-n-minus">−</button>
+            <span class="legende">Nenner</span>
+            <button class="aktion zweit" id="bs-a-n-plus">+</button>
+          </div>
+        </div>
+        <div class="spalte">
+          <span style="font-weight:700; color:var(--rot);">Roter Bruch</span>
+          <span class="bruch gross" id="bs-bruch-b"></span>
+          <div class="zeile" style="gap:8px;">
+            <button class="aktion zweit" id="bs-b-z-minus">−</button>
+            <span class="legende">Zähler</span>
+            <button class="aktion zweit" id="bs-b-z-plus">+</button>
+          </div>
+          <div class="zeile" style="gap:8px;">
+            <button class="aktion zweit" id="bs-b-n-minus">−</button>
+            <span class="legende">Nenner</span>
+            <button class="aktion zweit" id="bs-b-n-plus">+</button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -691,6 +746,108 @@ document.getElementById("rg-tipps").addEventListener("click", () => {
 });
 document.getElementById("rg-neu").addEventListener("click", neueRechnenAufgabe);
 
+/* ---------- Bausteine ---------- */
+const BS_NENNER = [2, 3, 4, 5, 6, 8, 10, 12];
+const bs = { a: [3, 4], b: [6, 8], op: "minus" };
+const BS_FARBE_A = "#4f8ef7", BS_FARBE_B = "#e05252", BS_FARBE_E = "#2fa860";
+function bsBlockRowHTML(z, n, farbe){
+  const W = 600, H = 44, bw = W / n;
+  let teile = [];
+  for(let i = 0; i < z; i++){
+    const x = i * bw;
+    teile.push('<rect x="' + x.toFixed(2) + '" y="1" width="' + Math.max(1, bw - 2).toFixed(2) + '" height="' + (H - 2) + '" rx="5" fill="' + farbe + '" stroke="#ffffff" stroke-width="2"/>');
+    if(bw >= 30){
+      const fs = bw >= 44 ? 13 : 11;
+      teile.push('<text x="' + (x + bw / 2).toFixed(2) + '" y="' + (H / 2 + fs / 3).toFixed(2) + '" text-anchor="middle" font-size="' + fs + '" font-weight="700" fill="#ffffff" font-family="Segoe UI, sans-serif">1/' + n + '</text>');
+    }
+  }
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%; max-width:600px;" role="img">' + teile.join("") + '</svg>';
+}
+function bsGanzeHTML(z, n, farbe){
+  let html = "";
+  const ganze = Math.floor(z / n), rest = z % n;
+  for(let g = 0; g < ganze; g++) html += bsBlockRowHTML(n, n, farbe);
+  if(rest > 0) html += bsBlockRowHTML(rest, n, farbe);
+  return html;
+}
+function bsFarbig(z, n, farbe){
+  return '<span style="color:' + farbe + ';">' + bruchHTML(z, n) + '</span>';
+}
+function bsZeile(titel, inhalt, farbe){
+  return '<div class="spalte"><span class="legende" style="color:' + farbe + '; font-weight:700;">' + titel + '</span>' + inhalt + '</div>';
+}
+function bsRender(){
+  const za = bs.a[0], na = bs.a[1], zb = bs.b[0], nb = bs.b[1];
+  document.getElementById("bs-bruch-a").innerHTML = bruchHTML(za, na);
+  document.getElementById("bs-bruch-b").innerHTML = bruchHTML(zb, nb);
+  const kg = kgV(na, nb);
+  const zA2 = za * (kg / na), zB2 = zb * (kg / nb);
+  const gleichLang = (za / na) === (zb / nb);
+  const opZeichen = bs.op === "plus" ? "+" : bs.op === "minus" ? "−" : "vs";
+  let gleichung = bsFarbig(za, na, BS_FARBE_A) + ' <span class="gleich">' + opZeichen + '</span> ' + bsFarbig(zb, nb, BS_FARBE_B);
+  let zeilen = bsZeile(za + "/" + na + " = " + za + " Bausteine à 1/" + na, bsBlockRowHTML(za, na, BS_FARBE_A), BS_FARBE_A) +
+    bsZeile(zb + "/" + nb + " = " + zb + " Bausteine à 1/" + nb, bsBlockRowHTML(zb, nb, BS_FARBE_B), BS_FARBE_B);
+  let text = "";
+  if(gleichLang){
+    text += "👀 Schau: Beide Reihen sind <b>genau gleich lang</b> – also sind " + za + "/" + na + " und " + zb + "/" + nb + " <b>gleich groß</b>, obwohl die Bausteine unterschiedlich groß sind! ";
+  }
+  if(bs.op === "vergleich"){
+    const zeichen = (za / na) > (zb / nb) ? ">" : (za / na) < (zb / nb) ? "<" : "=";
+    gleichung = bsFarbig(za, na, BS_FARBE_A) + ' <span class="gleich">' + zeichen + '</span> ' + bsFarbig(zb, nb, BS_FARBE_B);
+    if(!gleichLang){
+      text += (za / na) > (zb / nb)
+        ? "Die blaue Reihe ist länger – der blaue Bruch ist <b>größer</b>."
+        : "Die rote Reihe ist länger – der rote Bruch ist <b>größer</b>.";
+    }
+  } else {
+    const zr = bs.op === "plus" ? zA2 + zB2 : zA2 - zB2;
+    const norm = normalisiert(zr, kg);
+    if(zr > 0){
+      zeilen += bsZeile("Ergebnis aus 1/" + kg + "-Bausteinen", bsGanzeHTML(zr, kg, BS_FARBE_E), BS_FARBE_E);
+    }
+    gleichung += ' <span class="gleich">=</span> ' + bsFarbig(norm[0], norm[1], BS_FARBE_E);
+    if(zr < 0){
+      text += "⚠️ Das Ergebnis wäre <b>negativ</b> (−" + normalisiert(-zr, kg)[0] + "/" + normalisiert(-zr, kg)[1] + "), denn der rote Bruch ist größer als der blaue – es fehlen " + (-zr) + " Stücke à 1/" + kg + ".";
+    } else if(zr === 0){
+      text += "Es bleibt <b>nichts</b> übrig – alle " + zA2 + " Stücke à 1/" + kg + " wurden weggenommen.";
+    } else {
+      text += "Beide Brüche werden in <b>" + kg + " gleich große Stücke</b> zerlegt (gemeinsamer Nenner " + kg + "): " +
+        bsFarbig(za, na, BS_FARBE_A) + " = " + bsFarbig(zA2, kg, BS_FARBE_A) + " und " +
+        bsFarbig(zb, nb, BS_FARBE_B) + " = " + bsFarbig(zB2, kg, BS_FARBE_B) + ".";
+    }
+  }
+  document.getElementById("bs-gleichung").innerHTML = gleichung;
+  document.getElementById("bs-zeilen").innerHTML = zeilen;
+  document.getElementById("bs-text").innerHTML = text;
+}
+function bsSetzeOp(op){
+  bs.op = op;
+  ["bs-minus", "bs-plus", "bs-vergleich"].forEach(id => {
+    document.getElementById(id).classList.toggle("aktiv", id === "bs-" + op);
+  });
+  bsRender();
+}
+function bsAendere(f, was, delta){
+  const wert = bs[f];
+  if(was === "z"){
+    wert[0] = Math.min(wert[1], Math.max(0, wert[0] + delta));
+  } else {
+    let i = BS_NENNER.indexOf(wert[1]);
+    i = Math.min(BS_NENNER.length - 1, Math.max(0, i + delta));
+    wert[1] = BS_NENNER[i];
+    if(wert[0] > wert[1]) wert[0] = wert[1];
+  }
+  bsRender();
+}
+[["a","z",-1,"bs-a-z-minus"],["a","z",1,"bs-a-z-plus"],["a","n",-1,"bs-a-n-minus"],["a","n",1,"bs-a-n-plus"],
+ ["b","z",-1,"bs-b-z-minus"],["b","z",1,"bs-b-z-plus"],["b","n",-1,"bs-b-n-minus"],["b","n",1,"bs-b-n-plus"]]
+.forEach(([f, was, delta, id]) => {
+  document.getElementById(id).addEventListener("click", () => bsAendere(f, was, delta));
+});
+document.getElementById("bs-minus").addEventListener("click", () => bsSetzeOp("minus"));
+document.getElementById("bs-plus").addEventListener("click", () => bsSetzeOp("plus"));
+document.getElementById("bs-vergleich").addEventListener("click", () => bsSetzeOp("vergleich"));
+
 /* ---------- Quiz ---------- */
 const qz = { punkte: 0, streak: 0, typ: "mix", aufgabe: null, geloest: false };
 function setzeQuizTyp(typ){
@@ -880,6 +1037,7 @@ function setzeVersteckt(id, versteckt){
 }
 
 /* ---------- Start ---------- */
+bsRender();
 entdeckenUpdate();
 neueKuerzenAufgabe();
 neueErweiternAufgabe();

@@ -17,6 +17,7 @@ Die App ist eine einzelne HTML-Datei ohne Installation:
 | ✂️ Kürzen & Erweitern | Vollständig kürzen mit Rechenweg, Erweitern mit Faktor |
 | ⚖️ Vergleichen | Brüche vergleichen (größer/kleiner/gleich) mit visueller Erklärung |
 | ➕ Rechnen | Addition und Subtraktion in 3 Schwierigkeitsstufen, Schritt für Schritt über den Hauptnenner (kgV) |
+| 🧩 Bausteine | Brüche als farbige Baustein-Reihen (à 1/Nenner) – gleichnamig machen, wegnehmen, zusammenlegen und vergleichen sichtbar machen |
 | 🏆 Quiz | Gemischte Aufgaben mit Punkten, Serien-Bonus und Erklärungen, plus Spickzettel |
 
 ## Technik
