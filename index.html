@@ -498,34 +498,21 @@ function entBlockRowHTML(z, n){
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:' + W + 'px; display:block;" role="img">' + teile.join("") + '</svg>';
 }
 function entStueckeSVG(z, nk, k){
-  if(z > 24 || z < 1) return "";
-  const W = 240, H = 44, cell = W / z, cy = H / 2;
+  const anzahl = z * k;
+  if(anzahl > 24 || anzahl < 1) return "";
+  const W = 240, H = 40, cell = W / anzahl, cy = H / 2;
   const R = Math.max(2, Math.min(cell / 2, 16) - 2);
   let teile = [];
-  for(let i = 0; i < z; i++){
+  for(let i = 0; i < anzahl; i++){
     const cx = i * cell + cell / 2;
-    const a0 = -Math.PI / 2;
-    if(nk === k){
-      teile.push('<circle cx="' + cx.toFixed(2) + '" cy="' + cy + '" r="' + R.toFixed(2) + '" fill="none" stroke="#b9c4d8" stroke-width="1.2" stroke-dasharray="3 2"/>');
-      for(let j = 0; j < k; j++){
-        const b0 = a0 + j * 2 * Math.PI / k, b1 = b0 + 2 * Math.PI / k;
-        const x0 = (cx + R * Math.cos(b0)).toFixed(2), y0 = (cy + R * Math.sin(b0)).toFixed(2);
-        const x1 = (cx + R * Math.cos(b1)).toFixed(2), y1 = (cy + R * Math.sin(b1)).toFixed(2);
-        const large = (2 * Math.PI / k) > Math.PI ? 1 : 0;
-        teile.push('<path d="M ' + cx.toFixed(2) + ' ' + cy + ' L ' + x0 + ' ' + y0 + ' A ' + R.toFixed(2) + ' ' + R.toFixed(2) + ' 0 ' + large + ' 1 ' + x1 + ' ' + y1 + ' Z" fill="#f6c453" stroke="#ffffff" stroke-width="1"/>');
-      }
+    if(nk === 1){
+      teile.push('<circle cx="' + cx.toFixed(2) + '" cy="' + cy + '" r="' + R.toFixed(2) + '" fill="#f6c453" stroke="#c97b2d" stroke-width="1.5"/>');
       continue;
     }
-    const a1 = a0 + 2 * Math.PI * k / nk;
-    for(let j = 0; j < k; j++){
-      const b0 = a0 + j * 2 * Math.PI / nk, b1 = b0 + 2 * Math.PI / nk;
-      const x0 = (cx + R * Math.cos(b0)).toFixed(2), y0 = (cy + R * Math.sin(b0)).toFixed(2);
-      const x1 = (cx + R * Math.cos(b1)).toFixed(2), y1 = (cy + R * Math.sin(b1)).toFixed(2);
-      teile.push('<path d="M ' + cx.toFixed(2) + ' ' + cy + ' L ' + x0 + ' ' + y0 + ' A ' + R.toFixed(2) + ' ' + R.toFixed(2) + ' 0 0 1 ' + x1 + ' ' + y1 + ' Z" fill="#f6c453" stroke="#ffffff" stroke-width="1"/>');
-    }
-    const ox0 = (cx + R * Math.cos(a0)).toFixed(2), oy0 = (cy + R * Math.sin(a0)).toFixed(2);
-    const ox1 = (cx + R * Math.cos(a1)).toFixed(2), oy1 = (cy + R * Math.sin(a1)).toFixed(2);
-    teile.push('<path d="M ' + cx.toFixed(2) + ' ' + cy + ' L ' + ox0 + ' ' + oy0 + ' A ' + R.toFixed(2) + ' ' + R.toFixed(2) + ' 0 0 1 ' + ox1 + ' ' + oy1 + ' Z" fill="none" stroke="#b9c4d8" stroke-width="1.2" stroke-dasharray="3 2"/>');
+    const a0 = -Math.PI / 2, a1 = a0 + 2 * Math.PI / nk;
+    const x0 = (cx + R * Math.cos(a0)).toFixed(2), y0 = (cy + R * Math.sin(a0)).toFixed(2);
+    const x1 = (cx + R * Math.cos(a1)).toFixed(2), y1 = (cy + R * Math.sin(a1)).toFixed(2);
+    teile.push('<path d="M ' + cx.toFixed(2) + ' ' + cy + ' L ' + x0 + ' ' + y0 + ' A ' + R.toFixed(2) + ' ' + R.toFixed(2) + ' 0 0 1 ' + x1 + ' ' + y1 + ' Z" fill="#f6c453" stroke="#c97b2d" stroke-width="1.5"/>');
   }
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:' + W + 'px; display:block;" role="img">' + teile.join("") + '</svg>';
 }
@@ -560,7 +547,7 @@ function entdeckenUpdate(){
     const pizzaTxt = red[1] === 1 ? (red[0] === 1 ? "1 ganze Pizza 🍕" : red[0] + " ganze Pizzen 🍕") : red[0] + "/" + red[1] + " Pizza 🍕";
     eq.push('<div class="spalte" style="gap:4px;">' +
       '<div style="display:flex; align-items:center; gap:8px;"><span class="legende" style="font-weight:700;">×' + k + '</span>' + bruchHTML(zk, nk) + pieSVG(zk, nk, 84) + entBlockRowHTML(zk, nk) + '</div>' +
-      '<div class="legende">🍕 ' + zk + '/' + nk + ' sind ' + zk + ' × 1/' + nk + ' – ' + k + '-fache Anzahl, zusammen genau ' + pizzaTxt + '</div>' +
+      '<div class="legende">🍕 ' + zk + '/' + nk + ' sind ' + zk + ' × 1/' + nk + ' – zusammen genau ' + pizzaTxt + '</div>' +
       entStueckeSVG(z, nk, k) +
     '</div>');
   }
