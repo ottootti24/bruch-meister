@@ -508,12 +508,10 @@ function entdeckenUpdate(){
   document.getElementById("ent-dezimal").textContent =
     "Als Dezimalzahl: " + z + " : " + n + " = " + (z / n).toFixed(4).replace(".", ",");
   const eq = [];
-  for(let k = 1; k <= 4; k++) eq.push(bruchHTML(z * k, n * k));
-  document.getElementById("ent-aquivalente").innerHTML =
-    '<span class="legende">×1 →</span>' + eq[0] +
-    '<span class="legende">×2 →</span>' + eq[1] +
-    '<span class="legende">×3 →</span>' + eq[2] +
-    '<span class="legende">×4 →</span>' + eq[3];
+  for(let k = 1; k <= 4; k++){
+    eq.push('<div class="spalte"><span class="legende" style="font-weight:700;">×' + k + '</span>' + bruchHTML(z * k, n * k) + pieSVG(z * k, n * k, 84) + '</div>');
+  }
+  document.getElementById("ent-aquivalente").innerHTML = eq.join("");
   const typ = document.getElementById("ent-typ");
   if(z < n){
     typ.innerHTML = "Dein Bruch ist ein <b>echter Bruch</b>: Der Zähler ist kleiner als der Nenner. " +
