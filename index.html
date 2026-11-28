@@ -441,6 +441,9 @@ function gleichBruch(a, b){
 }
 function pieSVG(z, n, size){
   const r = size / 2 - 3, cx = size / 2, cy = size / 2;
+  if(n === 1){
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" role="img"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (z >= 1 ? "#4f8ef7" : "#e8edf5") + '" stroke="#ffffff" stroke-width="2"/></svg>';
+  }
   let teile = [];
   for(let i = 0; i < n; i++){
     const a0 = -Math.PI / 2 + i * 2 * Math.PI / n;
