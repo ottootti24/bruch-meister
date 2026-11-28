@@ -107,6 +107,7 @@
   .vregler-legende{font-size:.78rem; color:#5a6a8c; text-align:center; max-width:110px;}
   .bs-flaeche{flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; background:#fbfcff; border:1px solid var(--rand); border-radius:12px; padding:12px; min-width:0;}
   #bs-zeile-a svg{touch-action:none;}
+  .bs-mitte{display:flex; flex-direction:column; align-items:center; gap:2px; margin:2px 0;}
   @media (max-width:520px){
     .gross{font-size:1.4rem;}
     header h1{font-size:1.3rem;}
@@ -306,8 +307,8 @@
         <button id="bs-minus" class="aktiv">➖ Wegnehmen</button>
         <button id="bs-plus">➕ Zusammenlegen</button>
         <button id="bs-vergleich">⚖️ Vergleichen</button>
+        <button id="bs-reset">🔄 Zurücksetzen</button>
       </div>
-      <div class="zeile" id="bs-gleichung" style="font-size:1.25rem;"></div>
       <div class="bs-arbeit">
         <div class="bs-reihe">
           <div class="bs-regler-gruppe">
@@ -324,6 +325,10 @@
             <span class="bruch gross" style="color:var(--blau);" id="bs-bruch-a"></span>
             <div id="bs-zeile-a" style="width:100%;"></div>
           </div>
+        </div>
+        <div class="bs-mitte">
+          <div class="zeile" id="bs-gleichung"></div>
+          <div class="legende">🔴 Zähler (oben) &nbsp;·&nbsp; 🔵 Nenner (unten)</div>
         </div>
         <div class="bs-reihe">
           <div class="bs-regler-gruppe">
@@ -763,12 +768,13 @@ document.getElementById("rg-neu").addEventListener("click", neueRechnenAufgabe);
 const BS_NENNER = [2, 3, 4, 5, 6, 8, 10, 12];
 const bs = { a: [3, 4], b: [6, 8], op: "minus", weg: null };
 const BS_FARBE_A = "#3b6ef0", BS_FARBE_B = "#e05252", BS_FARBE_E = "#2fa860", BS_ORANGE = "#f5a623";
+const BS_ZAHLER = "#e05252", BS_NENNER_C = "#3b6ef0";
 function bsBlockRowHTML(z, n, farbe){
   const W = 600, H = 64, bw = W / n;
   let teile = ['<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="10" fill="#eef1f7" stroke="#c3cfe2" stroke-width="2" stroke-dasharray="6 4"/>'];
   for(let i = 0; i < z; i++){
     const x = i * bw;
-    teile.push('<rect x="' + (x + 2).toFixed(2) + '" y="2" width="' + Math.max(1, bw - 4).toFixed(2) + '" height="' + (H - 4) + '" rx="8" fill="' + farbe + '" stroke="#ffffff" stroke-width="3"/>');
+    teile.push('<rect x="' + (x + 1).toFixed(2) + '" y="2" width="' + Math.max(1, bw - 2).toFixed(2) + '" height="' + (H - 4) + '" rx="6" fill="' + farbe + '" stroke="#ffffff" stroke-width="2"/>');
     if(bw >= 34){
       const fs = bw >= 60 ? 20 : 15;
       teile.push('<text x="' + (x + bw / 2).toFixed(2) + '" y="' + (H / 2 + fs / 3).toFixed(2) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="#ffffff" font-family="Segoe UI, sans-serif">1/' + n + '</text>');
@@ -784,7 +790,7 @@ function bsReglerRowHTML(z, n, kg, r, farbe, geistLinks, mitGriff){
     const x = i * bw;
     const mitte = (i + 0.5) * bw;
     const blass = geistLinks ? (mitte <= grenze - 0.01) : (mitte > grenze + 0.01);
-    teile.push('<rect x="' + (x + 2).toFixed(2) + '" y="2" width="' + Math.max(1, bw - 4).toFixed(2) + '" height="' + (H - 4) + '" rx="8" fill="' + farbe + '" stroke="#ffffff" stroke-width="3"' + (blass ? ' fill-opacity="0.15"' : '') + '/>');
+    teile.push('<rect x="' + (x + 1).toFixed(2) + '" y="2" width="' + Math.max(1, bw - 2).toFixed(2) + '" height="' + (H - 4) + '" rx="6" fill="' + farbe + '" stroke="#ffffff" stroke-width="2"' + (blass ? ' fill-opacity="0.15"' : '') + '/>');
     if(bw >= 34){
       const fs = bw >= 60 ? 20 : 15;
       teile.push('<text x="' + (x + bw / 2).toFixed(2) + '" y="' + (H / 2 + fs / 3).toFixed(2) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="#ffffff" font-family="Segoe UI, sans-serif" opacity="' + (blass ? 0.3 : 1) + '">1/' + n + '</text>');
@@ -805,6 +811,12 @@ function bsGanzeHTML(z, n, farbe){
 }
 function bsBruchVomGanzen(z, n){
   return z + "/" + n + " vom Ganzen = " + Math.round(100 * z / n) + " %";
+}
+function bsGleichungsBruch(z, n, einfarbig){
+  const farbeZ = einfarbig || BS_ZAHLER;
+  const farbeN = einfarbig || BS_NENNER_C;
+  if(n === 1) return '<span class="bruch" style="font-size:2rem; font-weight:800;"><span style="color:' + farbeZ + ';">' + z + '</span></span>';
+  return '<span class="bruch" style="font-size:2rem; font-weight:800;"><span style="color:' + farbeZ + ';">' + z + '</span><span class="strich"></span><span style="color:' + farbeN + ';">' + n + '</span></span>';
 }
 function bsFarbig(z, n, farbe){
   return '<span style="color:' + farbe + ';">' + bruchHTML(z, n) + '</span>';
@@ -836,10 +848,11 @@ function bsRender(){
     document.getElementById("bs-zeile-a").innerHTML = bsReglerRowHTML(za, na, kg, r, BS_FARBE_A, true, true) + '<div class="legende" style="font-weight:700;">🔵 ' + bsBruchVomGanzen(za, na) + '</div>';
     document.getElementById("bs-zeile-b").innerHTML = bsReglerRowHTML(zb, nb, kg, r, BS_FARBE_B, false, false) + '<div class="legende" style="font-weight:700;">🔴 ' + bsBruchVomGanzen(zb, nb) + '</div>';
     const entfernt = (r === zB2)
-      ? bsFarbig(zb, nb, BS_FARBE_B)
-      : bsFarbig(normalisiert(r, kg)[0], normalisiert(r, kg)[1], BS_ORANGE);
-    gleichung = bsFarbig(za, na, BS_FARBE_A) + ' <span class="gleich">−</span> ' + entfernt +
-      ' <span class="gleich">=</span> ' + bsFarbig(normalisiert(zA2 - r, kg)[0], normalisiert(zA2 - r, kg)[1], BS_FARBE_E);
+      ? bsGleichungsBruch(zb, nb)
+      : bsGleichungsBruch(normalisiert(r, kg)[0], normalisiert(r, kg)[1], BS_ORANGE);
+    const normMinus = normalisiert(zA2 - r, kg);
+    gleichung = bsGleichungsBruch(za, na) + ' <span class="gleich">−</span> ' + entfernt +
+      ' <span class="gleich">=</span> ' + bsGleichungsBruch(normMinus[0], normMinus[1], BS_FARBE_E);
     if(zA2 - r > 0){
       ergebnis = '<span class="legende" style="color:' + BS_FARBE_E + '; font-weight:700;">🟢 Übrig: ' + (zA2 - r) + ' Stücke à 1/' + kg + ' = ' + Math.round(100 * (zA2 - r) / kg) + ' % vom Ganzen</span>' + bsGanzeHTML(zA2 - r, kg, BS_FARBE_E);
     }
@@ -863,7 +876,7 @@ function bsRender(){
     }
     if(bs.op === "vergleich"){
       const zeichen = (za / na) > (zb / nb) ? ">" : (za / na) < (zb / nb) ? "<" : "=";
-      gleichung = bsFarbig(za, na, BS_FARBE_A) + ' <span class="gleich">' + zeichen + '</span> ' + bsFarbig(zb, nb, BS_FARBE_B);
+      gleichung = bsGleichungsBruch(za, na) + ' <span class="gleich">' + zeichen + '</span> ' + bsGleichungsBruch(zb, nb);
       if(!gleichLang){
         text += (za / na) > (zb / nb)
           ? "Die blaue Reihe ist länger – der blaue Bruch ist <b>größer</b>."
@@ -875,8 +888,8 @@ function bsRender(){
       if(zr > 0){
         ergebnis = '<span class="legende" style="color:' + BS_FARBE_E + '; font-weight:700;">🟢 Ergebnis aus 1/' + kg + '-Bausteinen = ' + Math.round(100 * zr / kg) + ' % vom Ganzen</span>' + bsGanzeHTML(zr, kg, BS_FARBE_E);
       }
-      gleichung = bsFarbig(za, na, BS_FARBE_A) + ' <span class="gleich">+</span> ' + bsFarbig(zb, nb, BS_FARBE_B) +
-        ' <span class="gleich">=</span> ' + bsFarbig(norm[0], norm[1], BS_FARBE_E);
+      gleichung = bsGleichungsBruch(za, na) + ' <span class="gleich">+</span> ' + bsGleichungsBruch(zb, nb) +
+        ' <span class="gleich">=</span> ' + bsGleichungsBruch(norm[0], norm[1], BS_FARBE_E);
       text += "Beide Brüche werden in <b>" + kg + " gleich große Stücke</b> zerlegt (gemeinsamer Nenner " + kg + "): " +
         bsFarbig(za, na, BS_FARBE_A) + " = " + bsFarbig(zA2, kg, BS_FARBE_A) + " und " +
         bsFarbig(zb, nb, BS_FARBE_B) + " = " + bsFarbig(zB2, kg, BS_FARBE_B) + ".";
@@ -911,6 +924,11 @@ document.getElementById("bs-sb-n").addEventListener("input", e => {
 document.getElementById("bs-minus").addEventListener("click", () => bsSetzeOp("minus"));
 document.getElementById("bs-plus").addEventListener("click", () => bsSetzeOp("plus"));
 document.getElementById("bs-vergleich").addEventListener("click", () => bsSetzeOp("vergleich"));
+document.getElementById("bs-reset").addEventListener("click", () => {
+  bs.a = [3, 4];
+  bs.b = [6, 8];
+  bsSetzeOp("minus");
+});
 let bsDrag = false;
 function bsDragMove(e){
   if(bs.op !== "minus") return;
