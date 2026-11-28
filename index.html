@@ -301,6 +301,8 @@
         Beim <b>Wegnehmen</b> ziehst du den <b>orangen Regler</b>: Er wirkt <b>gleichzeitig auf beide Reihen</b> –
         in der blauen Reihe werden die Bausteine links davon <b>weggenommen und bleiben blass sichtbar</b>,
         in der roten Reihe sieht man live, wie viel davon schon weg ist (der Rest wird blass).
+        Die <b>feinen Rasterlinien</b> zeigen die gemeinsame Einteilung beider Reihen – an ihnen erkennst du,
+        wie die Bausteine genau zusammenpassen.
         Reihen <b>gleicher Länge</b> zeigen Brüche, die <b>gleich groß</b> sind!
       </div>
       <div class="auswahl">
@@ -769,20 +771,26 @@ const BS_NENNER = [2, 3, 4, 5, 6, 8, 10, 12];
 const bs = { a: [3, 4], b: [6, 8], op: "minus", weg: null };
 const BS_FARBE_A = "#3b6ef0", BS_FARBE_B = "#e05252", BS_FARBE_E = "#2fa860", BS_ORANGE = "#f5a623";
 const BS_ZAHLER = "#e05252", BS_NENNER_C = "#3b6ef0";
-function bsBlockRowHTML(z, n, farbe){
+function bsBlockRowHTML(z, n, farbe, raster){
   const W = 600, H = 64, bw = W / n;
   let teile = ['<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="10" fill="#eef1f7" stroke="#c3cfe2" stroke-width="2" stroke-dasharray="6 4"/>'];
   for(let i = 0; i < z; i++){
     const x = i * bw;
-    teile.push('<rect x="' + (x + 1).toFixed(2) + '" y="2" width="' + Math.max(1, bw - 2).toFixed(2) + '" height="' + (H - 4) + '" rx="6" fill="' + farbe + '" stroke="#ffffff" stroke-width="2"/>');
+    teile.push('<rect x="' + x.toFixed(2) + '" y="2" width="' + Math.max(1, bw).toFixed(2) + '" height="' + (H - 4) + '" rx="4" fill="' + farbe + '" stroke="#ffffff" stroke-width="1.5"/>');
     if(bw >= 34){
       const fs = bw >= 60 ? 20 : 15;
       teile.push('<text x="' + (x + bw / 2).toFixed(2) + '" y="' + (H / 2 + fs / 3).toFixed(2) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="#ffffff" font-family="Segoe UI, sans-serif">1/' + n + '</text>');
     }
   }
+  if(raster){
+    for(let i = 1; i < raster; i++){
+      const gx = (i * W / raster).toFixed(2);
+      teile.push('<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="' + H + '" stroke="#33456e" stroke-width="1" opacity="0.3"/>');
+    }
+  }
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%; max-width:600px; display:block;" role="img">' + teile.join("") + '</svg>';
 }
-function bsReglerRowHTML(z, n, kg, r, farbe, geistLinks, mitGriff){
+function bsReglerRowHTML(z, n, kg, r, farbe, geistLinks, mitGriff, raster){
   const W = 600, H = 64, bw = W / n;
   const grenze = W * (r / kg);
   let teile = ['<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="10" fill="#eef1f7" stroke="#c3cfe2" stroke-width="2" stroke-dasharray="6 4"/>'];
@@ -790,23 +798,30 @@ function bsReglerRowHTML(z, n, kg, r, farbe, geistLinks, mitGriff){
     const x = i * bw;
     const mitte = (i + 0.5) * bw;
     const blass = geistLinks ? (mitte <= grenze - 0.01) : (mitte > grenze + 0.01);
-    teile.push('<rect x="' + (x + 1).toFixed(2) + '" y="2" width="' + Math.max(1, bw - 2).toFixed(2) + '" height="' + (H - 4) + '" rx="6" fill="' + farbe + '" stroke="#ffffff" stroke-width="2"' + (blass ? ' fill-opacity="0.15"' : '') + '/>');
+    teile.push('<rect x="' + x.toFixed(2) + '" y="2" width="' + Math.max(1, bw).toFixed(2) + '" height="' + (H - 4) + '" rx="4" fill="' + farbe + '" stroke="#ffffff" stroke-width="1.5"' + (blass ? ' fill-opacity="0.15"' : '') + '/>');
     if(bw >= 34){
       const fs = bw >= 60 ? 20 : 15;
       teile.push('<text x="' + (x + bw / 2).toFixed(2) + '" y="' + (H / 2 + fs / 3).toFixed(2) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="#ffffff" font-family="Segoe UI, sans-serif" opacity="' + (blass ? 0.3 : 1) + '">1/' + n + '</text>');
     }
   }
-  teile.push('<line x1="' + grenze.toFixed(2) + '" y1="-4" x2="' + grenze.toFixed(2) + '" y2="' + (H + 4) + '" stroke="' + BS_ORANGE + '" stroke-width="5" stroke-linecap="round"' + (mitGriff ? '' : ' opacity="0.75"') + '/>');
+  if(raster){
+    for(let i = 1; i < raster; i++){
+      const gx = (i * W / raster).toFixed(2);
+      teile.push('<line x1="' + gx + '" y1="0" x2="' + gx + '" y2="' + H + '" stroke="#33456e" stroke-width="1" opacity="0.3"/>');
+    }
+  }
+  teile.push('<line x1="' + grenze.toFixed(2) + '" y1="-4" x2="' + grenze.toFixed(2) + '" y2="' + (H + 4) + '" stroke="' + BS_ORANGE + '" stroke-width="6" stroke-linecap="round"' + (mitGriff ? '' : ' opacity="0.75"') + '/>');
   if(mitGriff){
-    teile.push('<circle cx="' + grenze.toFixed(2) + '" cy="' + (H / 2) + '" r="9" fill="' + BS_ORANGE + '" stroke="#ffffff" stroke-width="2" style="cursor:ew-resize;"/>');
+    teile.push('<circle cx="' + grenze.toFixed(2) + '" cy="' + (H / 2) + '" r="13" fill="' + BS_ORANGE + '" stroke="#ffffff" stroke-width="2.5" style="cursor:ew-resize;"/>');
+    teile.push('<text x="' + grenze.toFixed(2) + '" y="' + (H / 2 + 5) + '" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff" font-family="Segoe UI, sans-serif" style="cursor:ew-resize;">↔</text>');
   }
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%; max-width:600px; display:block;' + (mitGriff ? ' cursor:ew-resize;' : '') + '" role="img">' + teile.join("") + '</svg>';
 }
-function bsGanzeHTML(z, n, farbe){
+function bsGanzeHTML(z, n, farbe, raster){
   let html = "";
   const ganze = Math.floor(z / n), rest = z % n;
-  for(let g = 0; g < ganze; g++) html += bsBlockRowHTML(n, n, farbe);
-  if(rest > 0) html += bsBlockRowHTML(rest, n, farbe);
+  for(let g = 0; g < ganze; g++) html += bsBlockRowHTML(n, n, farbe, raster);
+  if(rest > 0) html += bsBlockRowHTML(rest, n, farbe, raster);
   return html;
 }
 function bsBruchVomGanzen(z, n){
@@ -845,8 +860,8 @@ function bsRender(){
   if(bs.op === "minus"){
     if(bs.weg === null || bs.weg > zA2) bs.weg = Math.min(zB2, zA2);
     const r = bs.weg;
-    document.getElementById("bs-zeile-a").innerHTML = bsReglerRowHTML(za, na, kg, r, BS_FARBE_A, true, true) + '<div class="legende" style="font-weight:700;">🔵 ' + bsBruchVomGanzen(za, na) + '</div>';
-    document.getElementById("bs-zeile-b").innerHTML = bsReglerRowHTML(zb, nb, kg, r, BS_FARBE_B, false, false) + '<div class="legende" style="font-weight:700;">🔴 ' + bsBruchVomGanzen(zb, nb) + '</div>';
+    document.getElementById("bs-zeile-a").innerHTML = bsReglerRowHTML(za, na, kg, r, BS_FARBE_A, true, true, kg) + '<div class="legende" style="font-weight:700;">🔵 ' + bsBruchVomGanzen(za, na) + '</div>';
+    document.getElementById("bs-zeile-b").innerHTML = bsReglerRowHTML(zb, nb, kg, r, BS_FARBE_B, false, false, kg) + '<div class="legende" style="font-weight:700;">🔴 ' + bsBruchVomGanzen(zb, nb) + '</div>';
     const entfernt = (r === zB2)
       ? bsGleichungsBruch(zb, nb)
       : bsGleichungsBruch(normalisiert(r, kg)[0], normalisiert(r, kg)[1], BS_ORANGE);
@@ -854,7 +869,7 @@ function bsRender(){
     gleichung = bsGleichungsBruch(za, na) + ' <span class="gleich">−</span> ' + entfernt +
       ' <span class="gleich">=</span> ' + bsGleichungsBruch(normMinus[0], normMinus[1], BS_FARBE_E);
     if(zA2 - r > 0){
-      ergebnis = '<span class="legende" style="color:' + BS_FARBE_E + '; font-weight:700;">🟢 Übrig: ' + (zA2 - r) + ' Stücke à 1/' + kg + ' = ' + Math.round(100 * (zA2 - r) / kg) + ' % vom Ganzen</span>' + bsGanzeHTML(zA2 - r, kg, BS_FARBE_E);
+      ergebnis = '<span class="legende" style="color:' + BS_FARBE_E + '; font-weight:700;">🟢 Übrig: ' + (zA2 - r) + ' Stücke à 1/' + kg + ' = ' + Math.round(100 * (zA2 - r) / kg) + ' % vom Ganzen</span>' + bsGanzeHTML(zA2 - r, kg, BS_FARBE_E, kg);
     }
     if(r === zB2){
       if(zA2 - r === 0){
@@ -869,8 +884,8 @@ function bsRender(){
     }
   } else {
     bs.weg = null;
-    document.getElementById("bs-zeile-a").innerHTML = bsBlockRowHTML(za, na, BS_FARBE_A) + '<div class="legende" style="font-weight:700;">🔵 ' + bsBruchVomGanzen(za, na) + '</div>';
-    document.getElementById("bs-zeile-b").innerHTML = bsBlockRowHTML(zb, nb, BS_FARBE_B) + '<div class="legende" style="font-weight:700;">🔴 ' + bsBruchVomGanzen(zb, nb) + '</div>';
+    document.getElementById("bs-zeile-a").innerHTML = bsBlockRowHTML(za, na, BS_FARBE_A, kg) + '<div class="legende" style="font-weight:700;">🔵 ' + bsBruchVomGanzen(za, na) + '</div>';
+    document.getElementById("bs-zeile-b").innerHTML = bsBlockRowHTML(zb, nb, BS_FARBE_B, kg) + '<div class="legende" style="font-weight:700;">🔴 ' + bsBruchVomGanzen(zb, nb) + '</div>';
     if(gleichLang){
       text += "👀 Schau: Beide Reihen sind <b>genau gleich lang</b> – also sind " + za + "/" + na + " und " + zb + "/" + nb + " <b>gleich groß</b>, obwohl die Bausteine unterschiedlich groß sind! ";
     }
@@ -886,7 +901,7 @@ function bsRender(){
       const zr = zA2 + zB2;
       const norm = normalisiert(zr, kg);
       if(zr > 0){
-        ergebnis = '<span class="legende" style="color:' + BS_FARBE_E + '; font-weight:700;">🟢 Ergebnis aus 1/' + kg + '-Bausteinen = ' + Math.round(100 * zr / kg) + ' % vom Ganzen</span>' + bsGanzeHTML(zr, kg, BS_FARBE_E);
+        ergebnis = '<span class="legende" style="color:' + BS_FARBE_E + '; font-weight:700;">🟢 Ergebnis aus 1/' + kg + '-Bausteinen = ' + Math.round(100 * zr / kg) + ' % vom Ganzen</span>' + bsGanzeHTML(zr, kg, BS_FARBE_E, kg);
       }
       gleichung = bsGleichungsBruch(za, na) + ' <span class="gleich">+</span> ' + bsGleichungsBruch(zb, nb) +
         ' <span class="gleich">=</span> ' + bsGleichungsBruch(norm[0], norm[1], BS_FARBE_E);
