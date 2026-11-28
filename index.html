@@ -154,8 +154,9 @@
         <label>Nenner <span id="ent-nenner-wert">4</span></label>
         <input type="range" id="ent-nenner" min="1" max="12" value="4">
       </div>
-      <div style="text-align:center; margin-top:8px;">
+      <div style="text-align:center; margin-top:8px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
         <button class="aktion zweit" id="ent-teilen" title="Jeden Baustein in zwei Hälften teilen – der Wert bleibt gleich (z. B. 4/4 → 8/8)">✂️ Stücke halbieren</button>
+        <button class="aktion zweit" id="ent-ganzes-halbieren" title="Stückzahl halbieren – die Stücke werden doppelt so groß, der Wert bleibt gleich (z. B. 8/8 → 4/4)">🔄 Ganzes halbieren</button>
       </div>
       <div class="zeile" style="margin-top:14px;">
         <div class="spalte">
@@ -486,6 +487,11 @@ function entdeckenUpdate(){
   document.getElementById("ent-nenner-wert").textContent = n;
   entZ.max = n;
   document.getElementById("ent-teilen").disabled = n * 2 > 12;
+  const gh = document.getElementById("ent-ganzes-halbieren");
+  gh.disabled = !(n >= 2 && z % 2 === 0 && n % 2 === 0);
+  gh.title = (n >= 2 && z % 2 === 0 && n % 2 === 0)
+    ? "Stückzahl halbieren: " + z + "/" + n + " → " + (z / 2) + "/" + (n / 2) + " – die Stücke werden doppelt so groß, der Wert bleibt gleich"
+    : "Nicht möglich – die Stückzahl muss durch 2 teilbar sein";
   if(z > n){ entZ.value = n; return entdeckenUpdate(); }
   document.getElementById("ent-bruch").innerHTML = bruchHTML(z, n);
   document.getElementById("ent-worte").textContent =
@@ -521,6 +527,14 @@ document.getElementById("ent-teilen").addEventListener("click", () => {
   if(n * 2 <= 12){
     entZ.value = z * 2;
     entN.value = n * 2;
+    entdeckenUpdate();
+  }
+});
+document.getElementById("ent-ganzes-halbieren").addEventListener("click", () => {
+  const z = parseInt(entZ.value, 10), n = parseInt(entN.value, 10);
+  if(n >= 2 && z % 2 === 0 && n % 2 === 0){
+    entZ.value = z / 2;
+    entN.value = n / 2;
     entdeckenUpdate();
   }
 });
