@@ -147,16 +147,16 @@
       <h2>Probiere es selbst aus!</h2>
       <div class="hinweis">Ziehe die Regler und beobachte, wie sich der Bruch verändert.</div>
       <div class="regler">
-        <label>Zähler <span id="ent-zaehler-wert">3</span></label>
-        <input type="range" id="ent-zaehler" min="0" max="12" value="3">
+        <label>Zähler <span id="ent-zaehler-wert">1</span></label>
+        <input type="range" id="ent-zaehler" min="0" max="16" value="1">
       </div>
       <div class="regler">
-        <label>Nenner <span id="ent-nenner-wert">4</span></label>
-        <input type="range" id="ent-nenner" min="1" max="12" value="4">
+        <label>Nenner <span id="ent-nenner-wert">1</span></label>
+        <input type="range" id="ent-nenner" min="1" max="16" value="1">
       </div>
       <div style="text-align:center; margin-top:8px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-        <button class="aktion zweit" id="ent-teilen" title="Jeden Baustein in zwei Hälften teilen – der Wert bleibt gleich (z. B. 4/4 → 8/8)">✂️ Stücke halbieren</button>
-        <button class="aktion zweit" id="ent-ganzes-halbieren" title="Stückzahl halbieren – die Stücke werden doppelt so groß, der Wert bleibt gleich (z. B. 8/8 → 4/4)">🔄 Ganzes halbieren</button>
+        <button class="aktion zweit" id="ent-teilen" title="Vom Ganzen aus jeden Baustein halbieren: 1/1 → 2/2 → 4/4 → 8/8 …">✂️ Immer weiter halbieren</button>
+        <button class="aktion zweit" id="ent-ganzes-halbieren" title="Stückzahl halbieren – die Stücke werden doppelt so groß, der Wert bleibt gleich: 8/8 → 4/4 → 2/2 → 1/1">🧲 Zusammenlegen</button>
       </div>
       <div class="zeile" style="margin-top:14px;">
         <div class="spalte">
@@ -486,7 +486,11 @@ function entdeckenUpdate(){
   document.getElementById("ent-zaehler-wert").textContent = z;
   document.getElementById("ent-nenner-wert").textContent = n;
   entZ.max = n;
-  document.getElementById("ent-teilen").disabled = n * 2 > 12;
+  const teilenBtn = document.getElementById("ent-teilen");
+  teilenBtn.disabled = n * 2 > 16;
+  teilenBtn.title = (n * 2 <= 16)
+    ? "Jeden Baustein halbieren: " + z + "/" + n + " → " + (z * 2) + "/" + (n * 2) + " – der Wert bleibt gleich"
+    : "Nicht möglich – die Stücke sind schon sehr klein";
   const gh = document.getElementById("ent-ganzes-halbieren");
   gh.disabled = !(n >= 2 && z % 2 === 0 && n % 2 === 0);
   gh.title = (n >= 2 && z % 2 === 0 && n % 2 === 0)
@@ -524,7 +528,7 @@ entZ.addEventListener("input", entdeckenUpdate);
 entN.addEventListener("input", entdeckenUpdate);
 document.getElementById("ent-teilen").addEventListener("click", () => {
   const z = parseInt(entZ.value, 10), n = parseInt(entN.value, 10);
-  if(n * 2 <= 12){
+  if(n * 2 <= 16){
     entZ.value = z * 2;
     entN.value = n * 2;
     entdeckenUpdate();
