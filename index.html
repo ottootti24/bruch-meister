@@ -765,7 +765,7 @@ const bs = { a: [3, 4], b: [6, 8], op: "minus", weg: null };
 const BS_FARBE_A = "#3b6ef0", BS_FARBE_B = "#e05252", BS_FARBE_E = "#2fa860", BS_ORANGE = "#f5a623";
 function bsBlockRowHTML(z, n, farbe){
   const W = 600, H = 64, bw = W / n;
-  let teile = [];
+  let teile = ['<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="10" fill="#eef1f7" stroke="#c3cfe2" stroke-width="2" stroke-dasharray="6 4"/>'];
   for(let i = 0; i < z; i++){
     const x = i * bw;
     teile.push('<rect x="' + (x + 2).toFixed(2) + '" y="2" width="' + Math.max(1, bw - 4).toFixed(2) + '" height="' + (H - 4) + '" rx="8" fill="' + farbe + '" stroke="#ffffff" stroke-width="3"/>');
@@ -779,7 +779,7 @@ function bsBlockRowHTML(z, n, farbe){
 function bsReglerRowHTML(z, n, kg, r, farbe, geistLinks, mitGriff){
   const W = 600, H = 64, bw = W / n;
   const grenze = W * (r / kg);
-  let teile = [];
+  let teile = ['<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="10" fill="#eef1f7" stroke="#c3cfe2" stroke-width="2" stroke-dasharray="6 4"/>'];
   for(let i = 0; i < z; i++){
     const x = i * bw;
     const mitte = (i + 0.5) * bw;
@@ -802,6 +802,9 @@ function bsGanzeHTML(z, n, farbe){
   for(let g = 0; g < ganze; g++) html += bsBlockRowHTML(n, n, farbe);
   if(rest > 0) html += bsBlockRowHTML(rest, n, farbe);
   return html;
+}
+function bsBruchVomGanzen(z, n){
+  return z + "/" + n + " vom Ganzen = " + Math.round(100 * z / n) + " %";
 }
 function bsFarbig(z, n, farbe){
   return '<span style="color:' + farbe + ';">' + bruchHTML(z, n) + '</span>';
@@ -830,15 +833,15 @@ function bsRender(){
   if(bs.op === "minus"){
     if(bs.weg === null || bs.weg > zA2) bs.weg = Math.min(zB2, zA2);
     const r = bs.weg;
-    document.getElementById("bs-zeile-a").innerHTML = bsReglerRowHTML(za, na, kg, r, BS_FARBE_A, true, true);
-    document.getElementById("bs-zeile-b").innerHTML = bsReglerRowHTML(zb, nb, kg, r, BS_FARBE_B, false, false);
+    document.getElementById("bs-zeile-a").innerHTML = bsReglerRowHTML(za, na, kg, r, BS_FARBE_A, true, true) + '<div class="legende" style="font-weight:700;">🔵 ' + bsBruchVomGanzen(za, na) + '</div>';
+    document.getElementById("bs-zeile-b").innerHTML = bsReglerRowHTML(zb, nb, kg, r, BS_FARBE_B, false, false) + '<div class="legende" style="font-weight:700;">🔴 ' + bsBruchVomGanzen(zb, nb) + '</div>';
     const entfernt = (r === zB2)
       ? bsFarbig(zb, nb, BS_FARBE_B)
       : bsFarbig(normalisiert(r, kg)[0], normalisiert(r, kg)[1], BS_ORANGE);
     gleichung = bsFarbig(za, na, BS_FARBE_A) + ' <span class="gleich">−</span> ' + entfernt +
       ' <span class="gleich">=</span> ' + bsFarbig(normalisiert(zA2 - r, kg)[0], normalisiert(zA2 - r, kg)[1], BS_FARBE_E);
     if(zA2 - r > 0){
-      ergebnis = '<span class="legende" style="color:' + BS_FARBE_E + '; font-weight:700;">Übrig: ' + (zA2 - r) + ' Stücke à 1/' + kg + '</span>' + bsGanzeHTML(zA2 - r, kg, BS_FARBE_E);
+      ergebnis = '<span class="legende" style="color:' + BS_FARBE_E + '; font-weight:700;">🟢 Übrig: ' + (zA2 - r) + ' Stücke à 1/' + kg + ' = ' + Math.round(100 * (zA2 - r) / kg) + ' % vom Ganzen</span>' + bsGanzeHTML(zA2 - r, kg, BS_FARBE_E);
     }
     if(r === zB2){
       if(zA2 - r === 0){
@@ -853,8 +856,8 @@ function bsRender(){
     }
   } else {
     bs.weg = null;
-    document.getElementById("bs-zeile-a").innerHTML = bsBlockRowHTML(za, na, BS_FARBE_A);
-    document.getElementById("bs-zeile-b").innerHTML = bsBlockRowHTML(zb, nb, BS_FARBE_B);
+    document.getElementById("bs-zeile-a").innerHTML = bsBlockRowHTML(za, na, BS_FARBE_A) + '<div class="legende" style="font-weight:700;">🔵 ' + bsBruchVomGanzen(za, na) + '</div>';
+    document.getElementById("bs-zeile-b").innerHTML = bsBlockRowHTML(zb, nb, BS_FARBE_B) + '<div class="legende" style="font-weight:700;">🔴 ' + bsBruchVomGanzen(zb, nb) + '</div>';
     if(gleichLang){
       text += "👀 Schau: Beide Reihen sind <b>genau gleich lang</b> – also sind " + za + "/" + na + " und " + zb + "/" + nb + " <b>gleich groß</b>, obwohl die Bausteine unterschiedlich groß sind! ";
     }
@@ -870,7 +873,7 @@ function bsRender(){
       const zr = zA2 + zB2;
       const norm = normalisiert(zr, kg);
       if(zr > 0){
-        ergebnis = '<span class="legende" style="color:' + BS_FARBE_E + '; font-weight:700;">Ergebnis aus 1/' + kg + '-Bausteinen</span>' + bsGanzeHTML(zr, kg, BS_FARBE_E);
+        ergebnis = '<span class="legende" style="color:' + BS_FARBE_E + '; font-weight:700;">🟢 Ergebnis aus 1/' + kg + '-Bausteinen = ' + Math.round(100 * zr / kg) + ' % vom Ganzen</span>' + bsGanzeHTML(zr, kg, BS_FARBE_E);
       }
       gleichung = bsFarbig(za, na, BS_FARBE_A) + ' <span class="gleich">+</span> ' + bsFarbig(zb, nb, BS_FARBE_B) +
         ' <span class="gleich">=</span> ' + bsFarbig(norm[0], norm[1], BS_FARBE_E);
