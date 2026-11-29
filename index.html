@@ -537,7 +537,7 @@ function entdeckenUpdate(){
     const kettenTxt = zk <= 6 ? new Array(zk).fill("1/" + nk).join(" + ") + " = " + zk + "/" + nk : zk + " × 1/" + nk + " = " + zk + "/" + nk;
     eq.push('<div class="spalte" style="gap:4px;">' +
       '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;"><span class="legende" style="font-weight:700;">×' + k + '</span>' + bruchHTML(zk, nk) + entPizzenHTML(zk, nk) + entBlockRowHTML(zk, nk) + '</div>' +
-      '<div class="legende" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center;">🍕 <b>' + kettenTxt + '</b> – zusammen genau ' + pizzaTxt + '</div>' +
+      '<div class="legende" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center;">🍕 <b>' + kettenTxt + '</b> – zusammen genau ' + pizzaTxt + ' · Dezimal: <b>' + bsDezimal(zk, nk) + '</b></div>' +
     '</div>');
   }
   document.getElementById("ent-aquivalente").innerHTML = eq.join("");
@@ -1249,7 +1249,7 @@ document.getElementById("ent-merke-grafik").innerHTML =
   '<div class="spalte" style="gap:4px;">' + bruchHTML(2, 4) + entPizzenHTML(2, 4, 56) + '</div>' +
   '<span class="legende" style="font-weight:700;">=</span>' +
   '<div class="spalte" style="gap:4px;">' + bruchHTML(3, 6) + entPizzenHTML(3, 6, 56) + '</div>' +
-  '<span class="legende" style="margin-left:6px;">🍕 dieselbe Pizza, gleicher Teil – die Anzahl der Stücke wird erweitert</span>';
+  '<span class="legende" style="margin-left:6px;">🍕 dieselbe Pizza, gleicher Teil – Dezimal immer <b>' + bsDezimal(1, 2) + '</b></span>';
 neueKuerzenAufgabe();
 neueErweiternAufgabe();
 neueVergleichAufgabe();
